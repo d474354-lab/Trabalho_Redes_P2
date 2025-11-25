@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trabalho 02 - Sistema Distribuído</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .server-info {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .server-info strong {
+            color: #667eea;
+            font-size: 18px;
+        }
+        
+        .login-form, .profile-view {
+            display: none;
+        }
+        
+        .login-form.active, .profile-view.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            color: #555;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus, input[type="password"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .error {
+            background: #fee;
+            color: #c00;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        
+        .error.show {
+            display: block;
+        }
+        
+        .success {
+            background: #efe;
+            color: #0a0;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        
+        .success.show {
+            display: block;
+        }
+        
+        .profile-info {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .profile-info p {
+            margin: 10px 0;
+            color: #555;
+        }
+        
+        .profile-info strong {
+            color: #333;
+        }
+        
+        .session-details {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            font-size: 12px;
+        }
+        
+        .session-details p {
+            margin: 5px 0;
+            color: #555;
+        }
+        
+        .hint {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌐 Sistema Distribuído</h1>
+        <p class="subtitle">Trabalho 02 - Arquitetura com Round Robin DNS</p>
+        
+        <div class="server-info">
+            <p>Servidor Atual: <strong id="currentServer">Carregando...</strong></p>
+        </div>
+        
+        <div id="errorMsg" class="error"></div>
+        <div id="successMsg" class="success"></div>
+        
+        <!-- Formulário de Login -->
+        <div class="login-form active" id="loginForm">
+            <form id="loginFormElement">
+                <div class="form-group">
+                    <label for="username">Usuário:</label>
+                    <input type="text" id="username" name="username" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label for="password">Senha:</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit">Entrar</button>
+            </form>
+            
+            <div class="hint">
+                <p><strong>Usuários de teste:</strong></p>
+                <p>joao.silva / senha123</p>
+                <p>maria.santos / senha123</p>
+            </div>
+        </div>
+        
+        <!-- Visualização do Perfil -->
+        <div class="profile-view" id="profileView">
+            <div class="profile-info">
+                <h2>Bem-vindo(a)!</h2>
+                <p><strong>Nome:</strong> <span id="profileNome">-</span></p>
+                <p><strong>Usuário:</strong> <span id="profileUsername">-</span></p>
+                
+                <div class="session-details">
+                    <p><strong>📋 Informações da Sessão:</strong></p>
+                    <p><strong>ID da Sessão:</strong> <span id="sessionId">-</span></p>
+                    <p><strong>Login realizado em:</strong> <span id="loginTime">-</span></p>
+                    <p><strong>Servidor do Login:</strong> <span id="loginServer">-</span></p>
+                    <p><strong>Servidor Atual:</strong> <span id="currentServerProfile">-</span></p>
+                </div>
+            </div>
+            
+            <button id="logoutBtn">Sair</button>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = '/api';
+        
+        // Elementos DOM
+        const loginForm = document.getElementById('loginForm');
+        const profileView = document.getElementById('profileView');
+        const loginFormElement = document.getElementById('loginFormElement');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const errorMsg = document.getElementById('errorMsg');
+        const successMsg = document.getElementById('successMsg');
+        
+        // Função para mostrar mensagens
+        function showError(msg) {
+            errorMsg.textContent = msg;
+            errorMsg.classList.add('show');
+            successMsg.classList.remove('show');
+            setTimeout(() => errorMsg.classList.remove('show'), 5000);
+        }
+        
+        function showSuccess(msg) {
+            successMsg.textContent = msg;
+            successMsg.classList.add('show');
+            errorMsg.classList.remove('show');
+            setTimeout(() => successMsg.classList.remove('show'), 3000);
+        }
+        
+        // Atualiza o nome do servidor atual
+        async function updateServerInfo() {
+            try {
+                const response = await fetch('/health');
+
+                // Tentar pegar header do nginx (case-insensitive)
+                let serverHostname = response.headers.get('X-Server-Hostname') ||
+                                    response.headers.get('x-server-hostname') ||
+                                    response.headers.get('X-Served-By');
+
+                if (serverHostname) {
+                    // Remover ponto e vírgula se houver (http1; -> http1)
+                    serverHostname = serverHostname.replace(/;.*$/, '').trim();
+                    document.getElementById('currentServer').textContent = serverHostname;
+                } else {
+                    // Fallback para backend
+                    const data = await response.json();
+                    document.getElementById('currentServer').textContent = data.hostname;
+                }
+            } catch (error) {
+                console.error('Erro ao carregar servidor:', error);
+                document.getElementById('currentServer').textContent = 'Erro ao carregar';
+            }
+        }
+        
+        // Verifica se já existe sessão
+        async function checkSession() {
+            try {
+                const response = await fetch(`${API_URL}/perfil`, {
+                    credentials: 'include'
+                });
+
+		if (response.ok) {
+            		const data = await response.json();
+            		showProfile(data);
+        	}                
+            } catch (error) {
+                console.log('Nenhuma sessão ativa');
+            }
+        }
+        
+        // Login
+        loginFormElement.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showSuccess('Login realizado com sucesso!');
+                    setTimeout(() => loadProfile(), 500);
+                } else {
+                    showError(data.error || 'Erro ao fazer login');
+                }
+            } catch (error) {
+                showError('Erro de conexão com o servidor');
+            }
+        });
+        
+        // Carrega perfil
+        async function loadProfile() {
+            try {
+                const response = await fetch(`${API_URL}/perfil`, {
+                    credentials: 'include'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    showProfile(data);
+                } else {
+                    showError('Erro ao carregar perfil');
+                }
+            } catch (error) {
+                showError('Erro de conexão');
+            }
+        }
+        
+        // Mostra visualização do perfil
+        function showProfile(data) {
+            document.getElementById('profileNome').textContent = data.user.nome;
+            document.getElementById('profileUsername').textContent = data.user.username;
+            document.getElementById('sessionId').textContent = data.session_info.session_id;
+            
+            const loginTime = new Date(data.session_info.login_time);
+            document.getElementById('loginTime').textContent = loginTime.toLocaleString('pt-BR');
+            
+            document.getElementById('loginServer').textContent = data.session_info.login_hostname;
+            document.getElementById('currentServerProfile').textContent = data.session_info.current_hostname;
+            
+            loginForm.classList.remove('active');
+            profileView.classList.add('active');
+        }
+        
+        // Logout
+        logoutBtn.addEventListener('click', async () => {
+            try {
+                const response = await fetch(`${API_URL}/logout`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+                
+                if (response.ok) {
+                    showSuccess('Logout realizado!');
+                    profileView.classList.remove('active');
+                    loginForm.classList.add('active');
+                    document.getElementById('loginFormElement').reset();
+                }
+            } catch (error) {
+                showError('Erro ao fazer logout');
+            }
+        });
+        
+        // Inicialização
+        updateServerInfo();
+        checkSession();
+        
+        // Atualiza servidor a cada 5 segundos
+        setInterval(updateServerInfo, 5000);
+    </script>
+</body>
+</html>

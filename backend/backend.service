@@ -1,0 +1,16 @@
+[Unit]
+Description=Backend Flask - Trabalho 02
+After=network.target postgresql.service redis-server.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/backend
+Environment="PATH=/usr/local/bin:/usr/bin:/bin"
+EnvironmentFile=/opt/backend/.env
+ExecStart=/usr/bin/python3 /opt/backend/app.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

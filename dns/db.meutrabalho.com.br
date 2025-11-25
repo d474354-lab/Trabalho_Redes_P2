@@ -1,0 +1,26 @@
+;
+; Zona DNS para meutrabalho.com.br
+;
+$TTL    60
+@       IN      SOA     ns1.meutrabalho.com.br. admin.meutrabalho.com.br. (
+                              2025112201
+                              3600
+                              1800
+                              604800
+                              60 )
+
+@       IN      NS      ns1.meutrabalho.com.br.
+ns1     IN      A       192.168.122.82
+
+; Round Robin DNS
+www     IN      A       192.168.122.83
+www     IN      A       192.168.122.84
+www     IN      A       192.168.122.85
+
+; Registros individuais
+http1   IN      A       192.168.122.83
+http2   IN      A       192.168.122.84
+http3   IN      A       192.168.122.85
+backend IN      A       192.168.122.86
+
+@       IN      A       192.168.122.82
